@@ -37,4 +37,4 @@ PowerShell에서 `npm.ps1`이 차단되는 경우 아래 명령에 `npm.cmd`를 
 
 ## 배포 상태
 
-현재 미배포 상태입니다. 첫 저장소 생성과 실제 배포는 별도 승인 후 진행합니다. `SITE_URL` 및 `BASE_PATH`는 실제 GitHub Pages 주소에 맞게 설정해야 합니다.
+공개 저장소 MyNameSarah/2dongman에 프로젝트가 올라가 있으며 사이트는 아직 배포하지 않았습니다. 실제 배포는 별도 승인 후 진행합니다. `SITE_URL` 및 `BASE_PATH`는 실제 GitHub Pages 주소에 맞게 설정해야 합니다.
