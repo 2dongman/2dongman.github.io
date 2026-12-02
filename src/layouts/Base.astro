@@ -1,0 +1,50 @@
+---
+import '../styles/global.css';
+import 'katex/dist/katex.min.css';
+import { profile } from '../data/profile';
+import { basePath as base } from '../lib/paths';
+interface Props { title: string; description?: string }
+const { title, description = 'A personal archive of projects, experiences, and technical notes.' } = Astro.props;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const links = ['About', 'Projects', 'Experience', 'Notes', 'Write-ups', 'Archive', 'Search'];
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={`${title} · 2dongman.`} />
+    <meta property="og:description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {canonical && <meta property="og:url" content={canonical} />}
+    <link rel="alternate" type="application/rss+xml" title="2dongman. RSS" href={`${base}rss.xml`} />
+    <title>{title} · 2dongman.</title>
+    <script is:inline>try{const t=localStorage.getItem('theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="header wrap">
+      <a class="brand" href={base}>2dongman.</a>
+      <nav aria-label="Main navigation">{links.map((link) => <a href={`${base}${link.toLowerCase().replace('-', '')}/`}>{link}</a>)}</nav>
+      {profile.github && <a href={profile.github} target="_blank" rel="noopener noreferrer">GitHub</a>}
+      {profile.resumePath && <a href={`${base}${profile.resumePath.replace(/^\//, '')}`} download>Resume</a>}
+      {profile.contact && <a href={`mailto:${profile.contact}`}>Contact</a>}
+      <button id="theme-toggle" type="button" aria-label="Toggle color theme">◐</button>
+    </header>
+    <main id="main" class="wrap"><slot /></main>
+    <footer class="wrap footer">2dongman. <span>Personal Archive</span></footer>
+    <script>
+      document.querySelectorAll<HTMLAnchorElement>('main a[href]').forEach(link => {
+        const target = new URL(link.href, location.href);
+        if ((target.protocol === 'https:' || target.protocol === 'http:') && target.origin !== location.origin) { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
+      });
+      document.querySelector('#theme-toggle')?.addEventListener('click', () => {
+        const root = document.documentElement;
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+      });
+    </script>
+  </body>
+</html>

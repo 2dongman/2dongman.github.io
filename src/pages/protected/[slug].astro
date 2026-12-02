@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import { protectedEntries } from '../../lib/protected';
+import { access } from 'node:fs/promises';
+import path from 'node:path';
+import { sitePath } from '../../lib/paths';
+export function getStaticPaths() { return protectedEntries.map(entry => ({ params: { slug: entry.slug }, props: { entry } })); }
+const { entry } = Astro.props;
+await access(path.resolve('public', 'protected', `${entry.slug}.json`));
+const encryptedUrl = sitePath(`protected/${entry.slug}.json`);
+---
+<Base title={entry.title}>
+  <p class="muted">{entry.section} · Protected</p><h1>{entry.title}</h1>
+  <p class="muted">{entry.category} · {entry.publishedDate}</p>
+  <section id="protected-content" data-url={encryptedUrl} data-slug={entry.slug}>
+    <form id="unlock-form"><label for="password">Password</label><input id="password" type="password" required autocomplete="off" /><button type="submit">Unlock</button><p id="unlock-status" role="status"></p></form>
+    <div id="unlocked" hidden><button id="lock" type="button">Lock</button><article class="prose" id="protected-body"></article></div>
+  </section>
+  <script>
+    const root = document.querySelector<HTMLElement>('#protected-content')!;
+    const form = document.querySelector<HTMLFormElement>('#unlock-form')!;
+    const password = document.querySelector<HTMLInputElement>('#password')!;
+    const status = document.querySelector<HTMLElement>('#unlock-status')!;
+    const unlocked = document.querySelector<HTMLElement>('#unlocked')!;
+    const body = document.querySelector<HTMLElement>('#protected-body')!;
+    let objectUrls: string[] = [];
+    let generation = 0;
+    const bytes = (value: string) => Uint8Array.from(atob(value), char => char.charCodeAt(0));
+    const lock = () => { generation++; body.replaceChildren(); for (const url of objectUrls) URL.revokeObjectURL(url); objectUrls = []; password.value = ''; unlocked.hidden = true; form.hidden = false; status.textContent = ''; };
+    document.querySelector('#lock')?.addEventListener('click', lock);
+    window.addEventListener('pagehide', lock);
+    window.addEventListener('pageshow', event => { if (event.persisted) lock(); });
+    form.addEventListener('submit', async event => {
+      event.preventDefault(); status.textContent = 'Unlocking…';
+      const current = ++generation;
+      try {
+        const response = await fetch(root.dataset.url!, { cache: 'no-store' }); if (!response.ok) throw new Error('Unavailable');
+        const envelope = await response.json();
+        if (envelope.version !== 2 || envelope.kdf !== 'PBKDF2-SHA-256' || envelope.iterations !== 600000) throw new Error('Invalid envelope');
+        const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password.value), 'PBKDF2', false, ['deriveKey']);
+        const key = await crypto.subtle.deriveKey({name:'PBKDF2', hash:'SHA-256', salt: bytes(envelope.salt), iterations: envelope.iterations}, material, {name:'AES-GCM', length:256}, false, ['decrypt']);
+        const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:bytes(envelope.nonce), additionalData:new TextEncoder().encode(`archive-protected:2:${root.dataset.slug}`)}, key, bytes(envelope.ciphertext));
+        const payload = JSON.parse(new TextDecoder().decode(plain));
+        if (current !== generation) return;
+        body.innerHTML = payload.html;
+        for (const element of body.querySelectorAll<HTMLElement>('[data-asset]')) {
+          const asset = payload.assets[element.dataset.asset!]; if (!asset) throw new Error('Missing asset');
+          const url = URL.createObjectURL(new Blob([bytes(asset.bytes)], {type: asset.type})); objectUrls.push(url);
+          if (element instanceof HTMLImageElement) element.src = url;
+          else if (element instanceof HTMLAnchorElement) { element.href = url; element.download = asset.name; }
+        }
+        password.value = ''; form.hidden = true; unlocked.hidden = false;
+      } catch { if (current === generation) { lock(); status.textContent = 'Unable to unlock. Check the password or the encrypted file.'; } }
+    });
+  </script>
+</Base>

@@ -1,0 +1,15 @@
+{
+  "posts": [
+    {
+      "slug": "example-post",
+      "source": "html/example-post.html",
+      "title": "Example title",
+      "originalUrl": "https://example.invalid/1",
+      "visibility": "public",
+      "createdDate": "2025-01-01",
+      "updatedDate": null,
+      "category": "Example",
+      "tags": []
+    }
+  ]
+}

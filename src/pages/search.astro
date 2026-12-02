@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { protectedEntries } from '../lib/protected';
+import { basePath as base } from '../lib/paths';
+const names = ['projects', 'experience', 'notes', 'writeups'] as const;
+const items = (await Promise.all(names.map(async name => (await getCollection(name, ({data}) => !data.draft)).map(entry => ({
+  title: entry.data.title,
+  type: name,
+  url: `${base}${name}/${entry.data.slug}/`,
+  searchable: `${entry.data.title} ${entry.data.tags.join(' ')} ${'category' in entry.data ? String(entry.data.category) : ''} ${entry.body ?? ''}`.toLowerCase(),
+}))))).flat().concat(protectedEntries.map(entry => ({title: `🔒 ${entry.title}`, type: entry.section, url: `${base}protected/${entry.slug}/`, searchable: `${entry.title} ${entry.category} ${entry.subcategory ?? ''} ${entry.platform ?? ''} ${entry.tags.join(' ')}`.toLowerCase()})));
+---
+<Base title="Search">
+  <p class="muted">PERSONAL ARCHIVE</p><h1>Search</h1>
+  <label class="search-label" for="global-search">Search public content</label>
+  <input id="global-search" type="search" placeholder="Search titles, tags and content" autocomplete="off" />
+  <p id="search-status" class="muted" role="status">Enter a search term.</p>
+  <div id="search-results" class="entry-list"></div>
+  <script id="search-data" type="application/json" set:html={JSON.stringify(items).replace(/</g, '\\u003c')} />
+  <script>
+    const search = document.querySelector<HTMLInputElement>('#global-search');
+    const results = document.querySelector<HTMLElement>('#search-results');
+    const status = document.querySelector<HTMLElement>('#search-status');
+    const raw = document.querySelector('#search-data')?.textContent || '[]';
+    const items: { title: string; type: string; url: string; searchable: string }[] = JSON.parse(raw);
+    search?.addEventListener('input', () => {
+      const query = search.value.trim().toLowerCase();
+      const matches = query ? items.filter(item => item.searchable.includes(query)) : [];
+      results?.replaceChildren();
+      for (const item of matches) {
+        const link = document.createElement('a');
+        link.className = 'entry'; link.href = item.url;
+        const title = document.createElement('strong'); title.textContent = item.title;
+        const type = document.createElement('span'); type.className = 'muted'; type.textContent = item.type;
+        link.append(title, type); results?.append(link);
+      }
+      if (status) status.textContent = query ? `${matches.length} results` : 'Enter a search term.';
+    });
+  </script>
+</Base>

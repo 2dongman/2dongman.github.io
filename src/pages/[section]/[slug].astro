@@ -1,0 +1,100 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { basePath as base, sitePath } from '../../lib/paths';
+export async function getStaticPaths() {
+  const names = ['projects', 'experience', 'notes', 'writeups'] as const;
+  const groups = await Promise.all(names.map(async section => (await getCollection(section, ({data}) => !data.draft)).map(entry => ({ params: { section, slug: entry.data.slug }, props: { entry } }))));
+  const paths = groups.flat();
+  const keys = paths.map(({params}) => `${params.section}/${params.slug}`);
+  if (new Set(keys).size !== keys.length) throw new Error('Duplicate public content slug.');
+  const known = new Set(keys);
+  for (const {props: {entry}} of paths) {
+    for (const [field, target] of [['relatedProjects', 'projects'], ['relatedExperience', 'experience'], ['relatedNotes', 'notes']] as const) {
+      if (!(field in entry.data)) continue;
+      const refs = (entry.data as Record<string, unknown>)[field] as string[];
+      for (const ref of refs) if (!known.has(`${target}/${ref}`)) throw new Error(`Invalid public ${field} reference in ${entry.collection}/${entry.data.slug}: ${ref}`);
+    }
+  }
+  return paths;
+}
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const project = entry.collection === 'projects' ? entry.data : null;
+const section = Astro.params.section as 'projects' | 'experience' | 'notes' | 'writeups';
+const siblings = (await getCollection(section, ({ data }) => !data.draft)).sort((a,b) => b.data.publishedDate.valueOf() - a.data.publishedDate.valueOf());
+const currentIndex = siblings.findIndex(item => item.data.slug === entry.data.slug);
+const newer = currentIndex > 0 ? siblings[currentIndex - 1] : undefined;
+const older = currentIndex >= 0 ? siblings[currentIndex + 1] : undefined;
+const requestedNotes: string[] = 'relatedNotes' in entry.data ? entry.data.relatedNotes : [];
+const relatedNotes = (await getCollection('notes', ({data}) => !data.draft)).filter(note => requestedNotes.includes(note.data.slug));
+---
+<Base title={entry.data.title} description={entry.data.seoDescription || project?.description}>
+  <div class="post-layout"><article class="prose">
+    <p class="muted">{entry.collection}</p>
+    <h1>{entry.data.title}</h1>
+    <p class="muted"><time datetime={entry.data.publishedDate.toISOString()}>{entry.data.publishedDate.toISOString().slice(0, 10)}</time>{entry.data.updatedDate && ` · Updated ${entry.data.updatedDate.toISOString().slice(0, 10)}`}</p>
+    {project && <section class="project-meta" aria-label="Project information">
+      <p>{project.description}</p>
+      <dl>
+        <div><dt>Category</dt><dd>{project.category.join(' · ')}</dd></div>
+        <div><dt>Type</dt><dd>{project.type.join(' · ')}</dd></div>
+        <div><dt>Status</dt><dd>{project.status}</dd></div>
+        {project.startDate && <div><dt>Period</dt><dd>{project.startDate} — {project.endDate ?? (project.status === 'In Progress' || project.status === 'Maintaining' ? 'Present' : 'Unspecified')}</dd></div>}
+        {project.organization && <div><dt>Organization</dt><dd>{project.organization}</dd></div>}
+        {project.role && <div><dt>Role</dt><dd>{project.role}</dd></div>}
+        {project.teamSize && <div><dt>Team size</dt><dd>{project.teamSize}</dd></div>}
+        {project.techStack.length > 0 && <div><dt>Tech stack</dt><dd>{project.techStack.join(' · ')}</dd></div>}
+      </dl>
+      {(project.repositories.length > 0 || project.reports.length > 0) && <div class="project-links">{[...project.repositories, ...project.reports].map(link => <a href={/^https?:\/\//i.test(link.url) ? link.url : sitePath(link.url)} target="_blank" rel="noopener noreferrer">{link.label}</a>)}</div>}
+    </section>}
+    <Content />
+    {relatedNotes.length > 0 && <section><h2>Related Notes</h2>{relatedNotes.map(note => <a class="entry" href={`${base}notes/${note.data.slug}/`}><strong>{note.data.title}</strong></a>)}</section>}
+    {(newer || older) && <nav class="post-navigation" aria-label="Adjacent posts">
+      {newer && <a href={`${base}${section}/${newer.data.slug}/`}><span>Newer</span><strong>{newer.data.title}</strong></a>}
+      {older && <a href={`${base}${section}/${older.data.slug}/`}><span>Older</span><strong>{older.data.title}</strong></a>}
+    </nav>}
+  </article>
+  {headings.length > 0 && <aside class="toc"><details class="toc-details"><summary>On this page</summary><nav aria-label="Table of contents">{headings.filter(heading => heading.depth === 2 || heading.depth === 3).map(heading => <a class:list={[heading.depth === 3 && 'nested']} href={`#${heading.slug}`}>{heading.text}</a>)}</nav></details></aside>}
+  </div>
+  <dialog id="image-dialog" aria-label="Expanded image"><button id="image-close" type="button">Close</button><img alt="" /></dialog>
+  <script>
+    const dialog = document.querySelector<HTMLDialogElement>('#image-dialog');
+    const expanded = dialog?.querySelector('img');
+    document.querySelectorAll<HTMLImageElement>('.prose img').forEach(image => {
+      image.tabIndex = 0; image.setAttribute('role', 'button'); image.setAttribute('aria-label', `Enlarge ${image.alt || 'image'}`);
+      const open = () => { if (expanded && dialog) { expanded.src = image.currentSrc; expanded.alt = image.alt; dialog.showModal(); } };
+      image.addEventListener('click', open);
+      image.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); } });
+    });
+    document.querySelector('#image-close')?.addEventListener('click', () => dialog?.close());
+    dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    document.querySelectorAll<HTMLPreElement>('.prose pre').forEach(pre => {
+      const code = pre.querySelector('code'); if (!code) return;
+      if (code.classList.contains('language-mermaid') || code.dataset.language === 'mermaid' || pre.dataset.language === 'mermaid') return;
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'copy-code'; button.textContent = 'Copy code';
+      button.addEventListener('click', async () => { try { await navigator.clipboard.writeText(code.textContent || ''); button.textContent = 'Copied'; } catch { button.textContent = 'Copy failed'; } });
+      pre.insertAdjacentElement('beforebegin', button);
+    });
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+    const tocDetails = document.querySelector<HTMLDetailsElement>('.toc-details');
+    if (tocDetails && matchMedia('(min-width: 801px)').matches) tocDetails.open = true;
+    const headings = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1)))).filter((item): item is HTMLElement => !!item);
+    const updateToc = () => { let active: HTMLElement | undefined; for (const heading of headings) if (heading.getBoundingClientRect().top <= 120) active = heading; links.forEach(link => { if (active && link.hash === `#${active.id}`) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current'); }); };
+    window.addEventListener('scroll', updateToc, { passive: true }); updateToc();
+    const diagrams = [...document.querySelectorAll<HTMLElement>('.prose pre code.language-mermaid, .prose pre[data-language="mermaid"] code, .prose pre code[data-language="mermaid"]')];
+    const sources = diagrams.map(code => ({ source: code.textContent || '', container: code.closest('pre')! }));
+    const renderDiagrams = async () => {
+      const { default: mermaid } = await import('mermaid');
+      mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'default' });
+      for (const [index, diagram] of sources.entries()) {
+        try { const { svg } = await mermaid.render(`mermaid-${index}-${Date.now()}`, diagram.source); diagram.container.innerHTML = svg; }
+        catch { diagram.container.textContent = 'Diagram could not be rendered.'; }
+      }
+    };
+    if (sources.length) {
+      void renderDiagrams();
+      new MutationObserver(() => { void renderDiagrams(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    }
+  </script>
+</Base>

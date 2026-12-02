@@ -1,0 +1,116 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { protectedEntries } from '../../lib/protected';
+import { profile } from '../../data/profile';
+import { basePath as base } from '../../lib/paths';
+
+export function getStaticPaths() {
+  return ['about', 'projects', 'experience', 'notes', 'writeups', 'archive'].map(section => ({ params: { section } }));
+}
+const { section } = Astro.params;
+const titles: Record<string, string> = { about: 'About', projects: 'Projects', experience: 'Experience', notes: 'Notes', writeups: 'Write-ups', archive: 'Archive' };
+const title = titles[section!];
+const collections = ['projects', 'experience', 'notes', 'writeups'] as const;
+const entries = (await Promise.all(collections.map(async name => (await getCollection(name, ({data}) => !data.draft)).map(entry => ({ ...entry, collection: name }))))).flat();
+const selected = entries.filter(entry => section === 'archive' || entry.collection === section).sort((a, b) => {
+  if (section === 'projects' && 'featured' in a.data && 'featured' in b.data) {
+    const order = Number(b.data.featured) - Number(a.data.featured) || (a.data.featuredOrder ?? Infinity) - (b.data.featuredOrder ?? Infinity);
+    if (order) return order;
+  }
+  if (section === 'experience' && 'startDate' in a.data && 'startDate' in b.data) return (b.data.startDate ?? '').localeCompare(a.data.startDate ?? '');
+  return b.data.publishedDate.valueOf() - a.data.publishedDate.valueOf();
+});
+const protectedSelected = protectedEntries.filter(entry => entry.section === section);
+const values = (entry: typeof selected[number], field: string): string[] => {
+  const value = (entry.data as Record<string, unknown>)[field];
+  return Array.isArray(value) ? value.map(String) : typeof value === 'string' ? [value] : [];
+};
+const fields: Record<string, string[]> = { projects: ['category', 'type', 'status'], experience: ['type'], notes: ['category', 'subcategory'], writeups: ['platform', 'category'], archive: ['category'] };
+const filterFields = fields[section!] ?? [];
+const protectedValues = (entry: typeof protectedSelected[number], field: string): string[] => {
+  const value = (entry as Record<string, unknown>)[field];
+  return Array.isArray(value) ? value.map(String) : typeof value === 'string' ? [value] : [];
+};
+const options = (field: string) => [...new Set([...selected.flatMap(entry => values(entry, field)), ...protectedSelected.flatMap(entry => protectedValues(entry, field))])].sort();
+const entryYear = (entry: typeof selected[number]) => (section === 'projects' || section === 'experience') && 'startDate' in entry.data && entry.data.startDate ? entry.data.startDate.slice(0,4) : entry.data.publishedDate.toISOString().slice(0,4);
+---
+<Base title={title}>
+  <p class="muted">PERSONAL ARCHIVE</p>
+  <h1>{title}</h1>
+  {section === 'about' ? <div class="prose">
+    {profile.name && <section><h2>Profile</h2><p>{profile.name}</p></section>}
+    {profile.introduction && <section><h2>Introduction</h2><p>{profile.introduction}</p></section>}
+    {profile.interests.length > 0 && <section><h2>Research Interests</h2><ul>{profile.interests.map(item => <li>{item}</li>)}</ul></section>}
+    {profile.education.length > 0 && <section><h2>Education</h2><ul>{profile.education.map(item => <li>{item}</li>)}</ul></section>}
+    {profile.skills.length > 0 && <section><h2>Skills</h2><ul>{profile.skills.map(item => <li>{item}</li>)}</ul></section>}
+    {(profile.resumePath || profile.contact || profile.github) && <section><h2>Links</h2>
+      {profile.github && <p><a href={profile.github} rel="noopener noreferrer" target="_blank">GitHub</a></p>}
+      {profile.contact && <p><a href={`mailto:${profile.contact}`}>Contact</a></p>}
+      {profile.resumePath && <p><a href={`${base}${profile.resumePath.replace(/^\//, '')}`} download>Download Resume</a></p>}
+    </section>}
+    {!profile.name && !profile.introduction && <p class="muted">Profile and contact details will appear here when they are ready.</p>}
+    <p><a href={`${base}experience/`}>View Experience</a></p>
+  </div> : <>
+    <label class="search-label" for="list-search">Search</label>
+    <input id="list-search" type="search" placeholder={`Search ${title}`} autocomplete="off" />
+    <div class="filters">
+      {filterFields.map(field => <label>{field.charAt(0).toUpperCase() + field.slice(1)}<select data-filter={field}><option value="">All</option>{options(field).map(value => <option value={value} data-parents={field === 'subcategory' ? JSON.stringify([...new Set([...selected.filter(entry => values(entry, field).includes(value)).flatMap(entry => values(entry, 'category')), ...protectedSelected.filter(entry => protectedValues(entry, field).includes(value)).flatMap(entry => protectedValues(entry, 'category'))])]) : undefined}>{value}</option>)}</select></label>)}
+      <label>Tag<select data-filter="tags"><option value="">All</option>{options('tags').map(value => <option value={value}>{value}</option>)}</select></label>
+      <label>Year<select data-filter="year"><option value="">All</option>{[...new Set([...selected.map(entryYear), ...protectedSelected.map(item => item.publishedDate.slice(0,4))])].sort().reverse().map(year => <option value={year}>{year}</option>)}</select></label>
+      {section !== 'archive' && section !== 'experience' && <label>Visibility<select data-filter="visibility"><option value="">All</option><option value="public">Public</option><option value="protected">Protected</option></select></label>}
+      <label>Sort<select id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="updated">Recently updated</option></select></label>
+    </div>
+    <div class="entry-list" id="entry-list" data-list={section}>
+      {selected.map((entry, index) => <a class="entry" href={`${base}${entry.collection}/${entry.data.slug}/`} data-search={`${entry.data.title} ${entry.data.tags.join(' ')}`.toLowerCase()} data-fields={JSON.stringify({...Object.fromEntries([...filterFields, 'tags'].map(field => [field, values(entry, field)])), visibility: ['public']})} data-year={entryYear(entry)} data-date={section === 'experience' && 'startDate' in entry.data ? entry.data.startDate : entry.data.publishedDate.toISOString()} data-updated={(entry.data.updatedDate ?? entry.data.publishedDate).toISOString()} data-featured={'featured' in entry.data && entry.data.featured ? '1' : '0'} data-order={index}>
+        <div><strong>{entry.data.title}</strong>{'description' in entry.data && entry.collection === 'projects' && <p>{entry.data.description}</p>}<p class="muted">{[...values(entry, 'platform'), ...values(entry, 'category'), ...values(entry, 'type'), ...values(entry, 'status'), ...values(entry, 'techStack'), ...entry.data.tags].join(' · ')}</p></div>
+        {entry.collection === 'experience' && 'startDate' in entry.data ? <time datetime={entry.data.startDate}>{entry.data.startDate}{entry.data.endDate ? ` — ${entry.data.endDate}` : 'ongoing' in entry.data && entry.data.ongoing ? ' — Present' : ''}</time> : <time datetime={entry.data.publishedDate.toISOString()}>{entry.data.publishedDate.toISOString().slice(0, 10)}</time>}
+      </a>)}
+      {protectedSelected.map((entry, index) => <a class="entry" href={`${base}protected/${entry.slug}/`} data-search={`${entry.title} ${entry.tags.join(' ')}`.toLowerCase()} data-fields={JSON.stringify({...Object.fromEntries([...filterFields, 'tags'].map(field => [field, protectedValues(entry, field)])), visibility: ['protected']})} data-year={entry.publishedDate.slice(0,4)} data-date={entry.publishedDate} data-updated={entry.publishedDate} data-featured="0" data-order={selected.length + index}>
+        <div><strong>🔒 {entry.title}</strong><p class="muted">{[entry.platform, entry.category, ...entry.tags].filter(Boolean).join(' · ')}</p></div><time datetime={entry.publishedDate}>{entry.publishedDate}</time>
+      </a>)}
+      {selected.length === 0 && protectedSelected.length === 0 && <p class="muted">No entries yet.</p>}
+    </div>
+  </>}
+  <script>
+    const search = document.querySelector<HTMLInputElement>('#list-search');
+    const filters = [...document.querySelectorAll<HTMLSelectElement>('[data-filter]')];
+    const sort = document.querySelector<HTMLSelectElement>('#sort');
+    const list = document.querySelector<HTMLElement>('#entry-list');
+    const isProjects = location.pathname.replace(/\/$/, '').endsWith('/projects');
+    const isArchive = location.pathname.replace(/\/$/, '').endsWith('/archive');
+    const category = filters.find(filter => filter.dataset.filter === 'category');
+    const subcategory = filters.find(filter => filter.dataset.filter === 'subcategory');
+    const updateSubcategories = () => {
+      if (!subcategory || !category) return;
+      for (const option of subcategory.options) {
+        if (!option.value) continue;
+        const parents: string[] = JSON.parse(option.dataset.parents || '[]');
+        option.hidden = !!category.value && !parents.includes(category.value);
+      }
+      if (subcategory.selectedOptions[0]?.hidden) subcategory.value = '';
+    };
+    const update = () => {
+      const query = search?.value.trim().toLowerCase() ?? '';
+      const items = [...document.querySelectorAll<HTMLElement>('.entry[data-search]')];
+      for (const item of items) {
+        const fields = JSON.parse(item.dataset.fields || '{}');
+        item.hidden = !item.dataset.search?.includes(query) || filters.some(filter => filter.value && (filter.dataset.filter === 'year' ? item.dataset.year !== filter.value : !fields[filter.dataset.filter!]?.includes(filter.value)));
+      }
+      items.sort((a,b) => sort?.value === 'oldest' ? (a.dataset.date ?? '').localeCompare(b.dataset.date ?? '') : sort?.value === 'updated' ? (b.dataset.updated ?? '').localeCompare(a.dataset.updated ?? '') : isProjects && a.dataset.featured !== b.dataset.featured ? Number(b.dataset.featured) - Number(a.dataset.featured) : isProjects && a.dataset.featured === '1' ? Number(a.dataset.order) - Number(b.dataset.order) : (b.dataset.date ?? '').localeCompare(a.dataset.date ?? ''));
+      list?.querySelectorAll('.archive-heading').forEach(heading => heading.remove());
+      let previousMonth = '';
+      items.forEach(item => {
+        if (isArchive && !item.hidden) {
+          const month = (item.dataset.date ?? '').slice(0,7);
+          if (month !== previousMonth) { const heading = document.createElement('h2'); heading.className = 'archive-heading'; heading.textContent = month.replace('-', ' / '); list?.append(heading); previousMonth = month; }
+        }
+        list?.append(item);
+      });
+    };
+    search?.addEventListener('input', update);
+    filters.forEach(filter => filter.addEventListener('change', () => { if (filter === category) updateSubcategories(); update(); }));
+    sort?.addEventListener('change', update);
+    update();
+  </script>
+</Base>

@@ -1,0 +1,44 @@
+{
+  "name": "2dongman-archive",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "node scripts/check-protected-allowlist.mjs && astro check && astro build && node scripts/check-dist.mjs && node scripts/check-internal-links.mjs",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "check:external": "node scripts/check-external-links.mjs",
+    "encrypt": "node scripts/encrypt.mjs",
+    "migrate": "node scripts/migrate-tistory.mjs",
+    "new:note": "node scripts/new-content.mjs note",
+    "new:writeup": "node scripts/new-content.mjs writeup",
+    "new:project": "node scripts/new-content.mjs project",
+    "new:experience": "node scripts/new-content.mjs experience"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14",
+    "katex": "^0.19.1",
+    "marked": "^18.4.0",
+    "mermaid": "^12.4.1",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "sanitize-html": "^2.18.2",
+    "turndown": "^7.2.5"
+  },
+  "overrides": {
+    "katex": "$katex"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.0",
+    "@playwright/test": "^1.65.2",
+    "@types/sanitize-html": "^2.16.2",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}
