@@ -6,7 +6,7 @@ Astro 기반 개인 포트폴리오 및 기술 아카이브. 현재 초기 구�
 
 Node.js와 npm이 준비된 환경에서 `npm install`, `npm run dev`를 실행합니다. PowerShell에서 npm.ps1이 차단되면 `npm.cmd install`, `npm.cmd run dev`를 사용합니다. 정적 빌드와 샘플 대상 브라우저 검증을 수행했습니다. 전체 접근성·보안 검토는 남아 있습니다.
 
-`SITE_URL`과 `BASE_PATH`는 실제 GitHub Pages 주소가 정해진 후 설정합니다. 기본 주소 `example.invalid`는 배포용이 아닙니다.
+로컬 빌드의 기본 주소 `example.invalid`는 배포용이 아닙니다. GitHub Pages 워크플로는 실제 주소와 하위 경로를 설정합니다.
 
 ## 보안
 
@@ -37,4 +37,4 @@ PowerShell에서 `npm.ps1`이 차단되는 경우 아래 명령에 `npm.cmd`를 
 
 ## 배포 상태
 
-공개 저장소 MyNameSarah/2dongman에 프로젝트가 올라가 있으며 사이트는 아직 배포하지 않았습니다. 실제 배포는 별도 승인 후 진행합니다. `SITE_URL` 및 `BASE_PATH`는 실제 GitHub Pages 주소에 맞게 설정해야 합니다.
+샘플 사이트는 https://mynamesarah.github.io/2dongman/ 에 게시되어 있습니다. 실제 콘텐츠는 아직 준비되지 않았습니다. GitHub Pages 배포 워크플로는 수동 실행이며 사이트 주소와 하위 경로를 GitHub Pages 설정에서 가져옵니다.
