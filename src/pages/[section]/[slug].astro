@@ -101,18 +101,35 @@ const relatedExperience = (await getCollection('experience', ({data}) => !data.d
     const updateToc = () => { let active: HTMLElement | undefined; for (const heading of headings) if (heading.getBoundingClientRect().top <= 120) active = heading; links.forEach(link => { if (active && link.hash === `#${active.id}`) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current'); }); };
     window.addEventListener('scroll', updateToc, { passive: true }); updateToc();
     const diagrams = [...document.querySelectorAll<HTMLElement>('.prose pre code.language-mermaid, .prose pre[data-language="mermaid"] code, .prose pre code[data-language="mermaid"]')];
-    const sources = diagrams.map(code => ({ source: code.textContent || '', container: code.closest('pre')! }));
-    const renderDiagrams = async () => {
-      const { default: mermaid } = await import('mermaid');
-      mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'default' });
-      for (const [index, diagram] of sources.entries()) {
-        try { const { svg } = await mermaid.render(`mermaid-${index}-${Date.now()}`, diagram.source); diagram.container.innerHTML = svg; }
-        catch { diagram.container.textContent = 'Diagram could not be rendered.'; }
-      }
+    const sources = diagrams.map(code => ({ source: code.textContent || '', container: code.closest('pre')!, requested: false }));
+    let mermaidModule: Promise<typeof import('mermaid')> | undefined;
+    const renderDiagram = async (diagram: typeof sources[number], index: number) => {
+      try {
+        mermaidModule ??= import('mermaid');
+        const { default: mermaid } = await mermaidModule;
+        mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'default' });
+        const { svg } = await mermaid.render(`mermaid-${index}-${Date.now()}`, diagram.source);
+        diagram.container.innerHTML = svg;
+      } catch { diagram.container.textContent = 'Diagram could not be rendered.'; }
+    };
+    const requestDiagram = (diagram: typeof sources[number], index: number) => {
+      if (diagram.requested) return;
+      diagram.requested = true;
+      void renderDiagram(diagram, index);
     };
     if (sources.length) {
-      void renderDiagrams();
-      new MutationObserver(() => { void renderDiagrams(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(entries => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const index = sources.findIndex(diagram => diagram.container === entry.target);
+            if (index >= 0) requestDiagram(sources[index], index);
+            observer.unobserve(entry.target);
+          }
+        }, { rootMargin: '300px 0px' });
+        sources.forEach(diagram => observer.observe(diagram.container));
+      } else sources.forEach(requestDiagram);
+      new MutationObserver(() => { sources.forEach((diagram, index) => { if (diagram.requested) void renderDiagram(diagram, index); }); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     }
   </script>
 </Base>
