@@ -37,4 +37,4 @@ PowerShell에서 `npm.ps1`이 차단되는 경우 아래 명령에 `npm.cmd`를 
 
 ## 배포 상태
 
-샘플 사이트는 https://mynamesarah.github.io/2dongman/ 에 게시되어 있습니다. 실제 콘텐츠는 아직 준비되지 않았습니다. GitHub Pages 배포 워크플로는 수동 실행이며 사이트 주소와 하위 경로를 GitHub Pages 설정에서 가져옵니다.
+샘플 사이트는 https://2dongman.github.io/ 에 게시되어 있습니다. 실제 콘텐츠는 아직 준비되지 않았습니다. GitHub Pages 배포 워크플로는 수동 실행이며 사이트 주소와 하위 경로를 GitHub Pages 설정에서 가져옵니다.
