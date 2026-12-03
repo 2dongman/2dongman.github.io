@@ -12,6 +12,8 @@ techStack: [TypeScript, Astro]
 tags: [sample]
 featured: true
 featuredOrder: 1
+relatedExperience: ["sample-activity"]
+relatedNotes: ["sample-note"]
 visibility: public
 draft: false
 publishedDate: 2025-03-01

@@ -21,6 +21,7 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const project = entry.collection === 'projects' ? entry.data : null;
+const experience = entry.collection === 'experience' ? entry.data : null;
 const section = Astro.params.section as 'projects' | 'experience' | 'notes' | 'writeups';
 const siblings = (await getCollection(section, ({ data }) => !data.draft)).sort((a,b) => b.data.publishedDate.valueOf() - a.data.publishedDate.valueOf());
 const currentIndex = siblings.findIndex(item => item.data.slug === entry.data.slug);
@@ -28,6 +29,10 @@ const newer = currentIndex > 0 ? siblings[currentIndex - 1] : undefined;
 const older = currentIndex >= 0 ? siblings[currentIndex + 1] : undefined;
 const requestedNotes: string[] = 'relatedNotes' in entry.data ? entry.data.relatedNotes : [];
 const relatedNotes = (await getCollection('notes', ({data}) => !data.draft)).filter(note => requestedNotes.includes(note.data.slug));
+const requestedProjects: string[] = 'relatedProjects' in entry.data ? entry.data.relatedProjects : [];
+const relatedProjects = (await getCollection('projects', ({data}) => !data.draft)).filter(item => requestedProjects.includes(item.data.slug));
+const requestedExperience: string[] = 'relatedExperience' in entry.data ? entry.data.relatedExperience : [];
+const relatedExperience = (await getCollection('experience', ({data}) => !data.draft)).filter(item => requestedExperience.includes(item.data.slug));
 ---
 <Base title={entry.data.title} description={entry.data.seoDescription || project?.description}>
   <div class="post-layout"><article class="prose">
@@ -48,7 +53,20 @@ const relatedNotes = (await getCollection('notes', ({data}) => !data.draft)).fil
       </dl>
       {(project.repositories.length > 0 || project.reports.length > 0) && <div class="project-links">{[...project.repositories, ...project.reports].map(link => <a href={/^https?:\/\//i.test(link.url) ? link.url : sitePath(link.url)} target="_blank" rel="noopener noreferrer">{link.label}</a>)}</div>}
     </section>}
+    {experience && <section class="project-meta" aria-label="Experience information">
+      {experience.description && <p>{experience.description}</p>}
+      <dl>
+        <div><dt>Type</dt><dd>{experience.type}</dd></div>
+        <div><dt>Period</dt><dd>{experience.startDate}{experience.endDate ? ` — ${experience.endDate}` : experience.ongoing ? ' — Present' : ''}</dd></div>
+        {experience.organization && <div><dt>Organization</dt><dd>{experience.organization}</dd></div>}
+        {experience.role && <div><dt>Role</dt><dd>{experience.role}</dd></div>}
+      </dl>
+      {experience.achievements.length > 0 && <div><h2>Achievements</h2><ul>{experience.achievements.map(item => <li>{item}</li>)}</ul></div>}
+      {experience.url && <div class="project-links"><a href={experience.url} target="_blank" rel="noopener noreferrer">Official link</a></div>}
+    </section>}
     <Content />
+    {relatedProjects.length > 0 && <section><h2>Related Projects</h2>{relatedProjects.map(item => <a class="entry" href={`${base}projects/${item.data.slug}/`}><strong>{item.data.title}</strong></a>)}</section>}
+    {relatedExperience.length > 0 && <section><h2>Related Experience</h2>{relatedExperience.map(item => <a class="entry" href={`${base}experience/${item.data.slug}/`}><strong>{item.data.title}</strong></a>)}</section>}
     {relatedNotes.length > 0 && <section><h2>Related Notes</h2>{relatedNotes.map(note => <a class="entry" href={`${base}notes/${note.data.slug}/`}><strong>{note.data.title}</strong></a>)}</section>}
     {(newer || older) && <nav class="post-navigation" aria-label="Adjacent posts">
       {newer && <a href={`${base}${section}/${newer.data.slug}/`}><span>Newer</span><strong>{newer.data.title}</strong></a>}
