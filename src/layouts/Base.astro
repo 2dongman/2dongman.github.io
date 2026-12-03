@@ -33,7 +33,7 @@ const links = ['About', 'Projects', 'Experience', 'Notes', 'Write-ups', 'Archive
       {profile.contact && <a href={`mailto:${profile.contact}`}>Contact</a>}
       <button id="theme-toggle" type="button" aria-label="Toggle color theme">◐</button>
     </header>
-    <main id="main" class="wrap"><slot /></main>
+    <main id="main" class="wrap" tabindex="-1"><slot /></main>
     <footer class="wrap footer">2dongman. <span>Personal Archive</span></footer>
     <script>
       document.querySelectorAll<HTMLAnchorElement>('main a[href]').forEach(link => {
