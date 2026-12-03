@@ -61,6 +61,7 @@ const entryYear = (entry: typeof selected[number]) => (section === 'projects' ||
       {section !== 'archive' && section !== 'experience' && <label>Visibility<select data-filter="visibility"><option value="">All</option><option value="public">Public</option><option value="protected">Protected</option></select></label>}
       <label>Sort<select id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="updated">Recently updated</option></select></label>
     </div>
+    <p id="list-status" class="muted" role="status" aria-live="polite">{selected.length + protectedSelected.length === 0 ? 'No entries yet.' : `${selected.length + protectedSelected.length} ${selected.length + protectedSelected.length === 1 ? 'result' : 'results'}`}</p>
     <div class="entry-list" id="entry-list" data-list={section}>
       {selected.map((entry, index) => <a class="entry" href={`${base}${entry.collection}/${entry.data.slug}/`} data-search={`${entry.data.title} ${entry.data.tags.join(' ')}`.toLowerCase()} data-fields={JSON.stringify({...Object.fromEntries([...filterFields, 'tags'].map(field => [field, values(entry, field)])), visibility: ['public']})} data-year={entryYear(entry)} data-date={section === 'experience' && 'startDate' in entry.data ? entry.data.startDate : entry.data.publishedDate.toISOString()} data-updated={(entry.data.updatedDate ?? entry.data.publishedDate).toISOString()} data-featured={'featured' in entry.data && entry.data.featured ? '1' : '0'} data-order={index}>
         <div><strong>{entry.data.title}</strong>{'description' in entry.data && entry.collection === 'projects' && <p>{entry.data.description}</p>}<p class="muted">{[...values(entry, 'platform'), ...values(entry, 'category'), ...values(entry, 'type'), ...values(entry, 'status'), ...values(entry, 'techStack'), ...entry.data.tags].join(' · ')}</p></div>
@@ -69,7 +70,7 @@ const entryYear = (entry: typeof selected[number]) => (section === 'projects' ||
       {protectedSelected.map((entry, index) => <a class="entry" href={`${base}protected/${entry.slug}/`} data-search={`${entry.title} ${entry.tags.join(' ')}`.toLowerCase()} data-fields={JSON.stringify({...Object.fromEntries([...filterFields, 'tags'].map(field => [field, protectedValues(entry, field)])), visibility: ['protected']})} data-year={entry.publishedDate.slice(0,4)} data-date={entry.publishedDate} data-updated={entry.publishedDate} data-featured="0" data-order={selected.length + index}>
         <div><strong>🔒 {entry.title}</strong><p class="muted">{[entry.platform, entry.category, ...entry.tags].filter(Boolean).join(' · ')}</p></div><time datetime={entry.publishedDate}>{entry.publishedDate}</time>
       </a>)}
-      {selected.length === 0 && protectedSelected.length === 0 && <p class="muted">No entries yet.</p>}
+
     </div>
   </>}
   <script>
@@ -77,6 +78,7 @@ const entryYear = (entry: typeof selected[number]) => (section === 'projects' ||
     const filters = [...document.querySelectorAll<HTMLSelectElement>('[data-filter]')];
     const sort = document.querySelector<HTMLSelectElement>('#sort');
     const list = document.querySelector<HTMLElement>('#entry-list');
+    const status = document.querySelector<HTMLElement>('#list-status');
     const isProjects = location.pathname.replace(/\/$/, '').endsWith('/projects');
     const isArchive = location.pathname.replace(/\/$/, '').endsWith('/archive');
     const category = filters.find(filter => filter.dataset.filter === 'category');
@@ -97,7 +99,9 @@ const entryYear = (entry: typeof selected[number]) => (section === 'projects' ||
         const fields = JSON.parse(item.dataset.fields || '{}');
         item.hidden = !item.dataset.search?.includes(query) || filters.some(filter => filter.value && (filter.dataset.filter === 'year' ? item.dataset.year !== filter.value : !fields[filter.dataset.filter!]?.includes(filter.value)));
       }
-      items.sort((a,b) => sort?.value === 'oldest' ? (a.dataset.date ?? '').localeCompare(b.dataset.date ?? '') : sort?.value === 'updated' ? (b.dataset.updated ?? '').localeCompare(a.dataset.updated ?? '') : isProjects && a.dataset.featured !== b.dataset.featured ? Number(b.dataset.featured) - Number(a.dataset.featured) : isProjects && a.dataset.featured === '1' ? Number(a.dataset.order) - Number(b.dataset.order) : (b.dataset.date ?? '').localeCompare(a.dataset.date ?? ''));
+      items.sort((a,b) => (sort?.value === 'oldest' ? (a.dataset.date ?? '').localeCompare(b.dataset.date ?? '') : sort?.value === 'updated' ? (b.dataset.updated ?? '').localeCompare(a.dataset.updated ?? '') : isProjects && a.dataset.featured !== b.dataset.featured ? Number(b.dataset.featured) - Number(a.dataset.featured) : isProjects && a.dataset.featured === '1' ? Number(a.dataset.order) - Number(b.dataset.order) : (b.dataset.date ?? '').localeCompare(a.dataset.date ?? '')) || Number(a.dataset.order) - Number(b.dataset.order));
+      const visibleCount = items.filter(item => !item.hidden).length;
+      if (status) status.textContent = !items.length ? 'No entries yet.' : !visibleCount ? 'No matching entries.' : `${visibleCount} ${visibleCount === 1 ? 'result' : 'results'}`;
       list?.querySelectorAll('.archive-heading').forEach(heading => heading.remove());
       let previousMonth = '';
       items.forEach(item => {
