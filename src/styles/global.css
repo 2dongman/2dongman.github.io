@@ -11,3 +11,4 @@
 html[data-theme=dark] .astro-code .highlighted-line{background-color:rgba(130,170,220,.18)!important}
 
 html[data-theme=dark] .entry time,html[data-theme=dark] .project-meta dt,html[data-theme=dark] .post-navigation span,html[data-theme=dark] .prose figcaption{color:#a1a1aa}
+[data-list=projects] .entry[hidden]{display:none}
