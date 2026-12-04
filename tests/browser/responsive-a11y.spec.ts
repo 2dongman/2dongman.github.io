@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-for (const route of ['', 'about/', 'projects/', 'projects/sample-project/', 'experience/', 'experience/sample-activity/', 'notes/', 'notes/sample-note/', 'writeups/', 'writeups/sample-writeup/', 'archive/', 'search/', 'protected/sample-protected/']) {
+for (const route of ['', 'about/', 'projects/', 'projects/sample-project/', 'experience/', 'experience/sample-activity/', 'notes/', 'notes/sample-note/', 'writeups/', 'writeups/sample-writeup/', 'search/', 'protected/sample-protected/']) {
   test(`${route || 'home'} fits the viewport`, async ({ page }, testInfo) => {
     if (testInfo.project.name === 'mobile') await page.setViewportSize({ width: 320, height: 700 });
     await page.goto(route || './');

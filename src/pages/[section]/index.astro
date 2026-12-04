@@ -6,15 +6,15 @@ import { profile } from '../../data/profile';
 import { basePath as base } from '../../lib/paths';
 
 export function getStaticPaths() {
-  return ['about', 'projects', 'experience', 'notes', 'writeups', 'archive'].map(section => ({ params: { section } }));
+  return ['about', 'projects', 'experience', 'notes', 'writeups'].map(section => ({ params: { section } }));
 }
 const { section } = Astro.params;
-const titles: Record<string, string> = { about: 'About', projects: 'Projects', experience: 'Experience', notes: 'Notes', writeups: 'Write-ups', archive: 'Archive' };
-const descriptions: Record<string, string> = { about: 'Profile, interests, and contact information.', projects: 'Development, research, and engineering projects.', experience: 'Career, education, research, and activities.', notes: 'Technical notes and knowledge.', writeups: 'CTF and wargame write-ups.', archive: 'An archive of projects, experience, notes, and write-ups.' };
+const titles: Record<string, string> = { about: 'About', projects: 'Projects', experience: 'Experience', notes: 'Notes', writeups: 'Write-ups' };
+const descriptions: Record<string, string> = { about: 'Profile, interests, and contact information.', projects: 'Development, research, and engineering projects.', experience: 'Career, education, research, and activities.', notes: 'Technical notes and knowledge.', writeups: 'CTF and wargame write-ups.' };
 const title = titles[section!];
 const collections = ['projects', 'experience', 'notes', 'writeups'] as const;
 const entries = (await Promise.all(collections.map(async name => (await getCollection(name, ({data}) => !data.draft)).map(entry => ({ ...entry, collection: name }))))).flat();
-const selected = entries.filter(entry => section === 'archive' || entry.collection === section).sort((a, b) => {
+const selected = entries.filter(entry => entry.collection === section).sort((a, b) => {
   if (section === 'projects' && 'featured' in a.data && 'featured' in b.data) {
     const order = Number(b.data.featured) - Number(a.data.featured) || (a.data.featuredOrder ?? Infinity) - (b.data.featuredOrder ?? Infinity);
     if (order) return order;
@@ -27,7 +27,7 @@ const values = (entry: typeof selected[number], field: string): string[] => {
   const value = (entry.data as Record<string, unknown>)[field];
   return Array.isArray(value) ? value.map(String) : typeof value === 'string' ? [value] : [];
 };
-const fields: Record<string, string[]> = { notes: ['category', 'subcategory'], writeups: ['platform', 'category'], archive: ['category'] };
+const fields: Record<string, string[]> = { notes: ['category', 'subcategory'], writeups: ['platform', 'category'] };
 const filterFields = fields[section!] ?? [];
 const protectedValues = (entry: typeof protectedSelected[number], field: string): string[] => {
   const value = (entry as Record<string, unknown>)[field];
@@ -59,7 +59,7 @@ const entryYear = (entry: typeof selected[number]) => (section === 'projects' ||
       {filterFields.map(field => <label>{field.charAt(0).toUpperCase() + field.slice(1)}<select data-filter={field}><option value="">All</option>{options(field).map(value => <option value={value} data-parents={field === 'subcategory' ? JSON.stringify([...new Set([...selected.filter(entry => values(entry, field).includes(value)).flatMap(entry => values(entry, 'category')), ...protectedSelected.filter(entry => protectedValues(entry, field).includes(value)).flatMap(entry => protectedValues(entry, 'category'))])]) : undefined}>{value}</option>)}</select></label>)}
       {section !== 'projects' && <><label>Tag<select data-filter="tags"><option value="">All</option>{options('tags').map(value => <option value={value}>{value}</option>)}</select></label>
       <label>Year<select data-filter="year"><option value="">All</option>{[...new Set([...selected.map(entryYear), ...protectedSelected.map(item => item.publishedDate.slice(0,4))])].sort().reverse().map(year => <option value={year}>{year}</option>)}</select></label></>}
-      {section !== 'archive' && section !== 'projects' && <label>Visibility<select data-filter="visibility"><option value="">All</option><option value="public">Public</option><option value="protected">Protected</option></select></label>}
+      {section !== 'projects' && <label>Visibility<select data-filter="visibility"><option value="">All</option><option value="public">Public</option><option value="protected">Protected</option></select></label>}
       <label>Sort<select id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="updated">Recently updated</option></select></label>
     </div>
     <p id="list-status" class="muted" role="status" aria-live="polite">{selected.length + protectedSelected.length === 0 ? 'No entries yet.' : `${selected.length + protectedSelected.length} ${selected.length + protectedSelected.length === 1 ? 'result' : 'results'}`}</p></>}
@@ -82,7 +82,6 @@ const entryYear = (entry: typeof selected[number]) => (section === 'projects' ||
     const list = document.querySelector<HTMLElement>('#entry-list');
     const status = document.querySelector<HTMLElement>('#list-status');
     const isProjects = location.pathname.replace(/\/$/, '').endsWith('/projects');
-    const isArchive = location.pathname.replace(/\/$/, '').endsWith('/archive');
     const category = filters.find(filter => filter.dataset.filter === 'category');
     const subcategory = filters.find(filter => filter.dataset.filter === 'subcategory');
     const updateSubcategories = () => {
@@ -104,16 +103,7 @@ const entryYear = (entry: typeof selected[number]) => (section === 'projects' ||
       items.sort((a,b) => (sort?.value === 'oldest' ? (a.dataset.date ?? '').localeCompare(b.dataset.date ?? '') : sort?.value === 'updated' ? (b.dataset.updated ?? '').localeCompare(a.dataset.updated ?? '') : isProjects && a.dataset.featured !== b.dataset.featured ? Number(b.dataset.featured) - Number(a.dataset.featured) : isProjects && a.dataset.featured === '1' ? Number(a.dataset.order) - Number(b.dataset.order) : (b.dataset.date ?? '').localeCompare(a.dataset.date ?? '')) || Number(a.dataset.order) - Number(b.dataset.order));
       const visibleCount = items.filter(item => !item.hidden).length;
       if (status) status.textContent = !items.length ? 'No entries yet.' : !visibleCount ? 'No matching entries.' : `${visibleCount} ${visibleCount === 1 ? 'result' : 'results'}`;
-      list?.querySelectorAll('.archive-heading').forEach(heading => heading.remove());
-      let previousMonth = '';
-      items.forEach(item => {
-        if (isArchive && !item.hidden) {
-          const isUpdated = sort?.value === 'updated';
-          const month = (isUpdated ? item.dataset.updated : item.dataset.date)?.slice(0,7) ?? '';
-          if (month !== previousMonth) { const heading = document.createElement('h2'); heading.className = 'archive-heading'; heading.textContent = `${isUpdated ? 'Updated ' : ''}${month.replace('-', ' / ')}`; list?.append(heading); previousMonth = month; }
-        }
-        list?.append(item);
-      });
+      items.forEach(item => list?.append(item));
     };
     search?.addEventListener('input', update);
     filters.forEach(filter => filter.addEventListener('change', () => { if (filter === category) updateSubcategories(); update(); }));
