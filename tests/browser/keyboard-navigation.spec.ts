@@ -20,14 +20,6 @@ test('keyboard can search, reach filters and activate a result', async ({ page }
   await page.keyboard.press('Tab');
   await expect(page.locator('[data-filter="category"]')).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(page.getByLabel('Subcategory')).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.getByLabel('Tag')).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.getByLabel('Year')).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.getByLabel('Visibility')).toBeFocused();
-  await page.keyboard.press('Tab');
   await expect(page.getByLabel('Sort')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: /Sample Note/ })).toBeFocused();

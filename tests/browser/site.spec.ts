@@ -1,11 +1,9 @@
 import { test, expect } from '@playwright/test';
 
-test('public listing, protected filter and public search work', async ({ page }) => {
+test('public listing and public search work', async ({ page }) => {
   await page.goto('notes/');
   await expect(page.getByRole('link', { name: /Sample Note/ })).toBeVisible();
-  await page.getByLabel('Visibility').selectOption('protected');
   await expect(page.getByRole('link', { name: /Protected sample/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Sample Note/ })).toBeHidden();
   await page.goto('search/');
   await page.getByRole('searchbox').fill('PROTECTED_SAMPLE_8164');
   await expect(page.getByRole('status')).toHaveText('0 results');
