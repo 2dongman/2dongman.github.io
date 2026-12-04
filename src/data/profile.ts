@@ -5,7 +5,7 @@ export const profile = {
   interests: [] as string[],
   education: [] as string[],
   skills: [] as string[],
-  github: '',
+  github: 'https://github.com/2dongman',
   contact: '',
   resumePath: '',
 };

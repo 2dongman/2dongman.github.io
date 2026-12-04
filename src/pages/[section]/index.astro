@@ -35,19 +35,23 @@ const entryYear = (entry: typeof selected[number]) => (section === 'projects' ||
 <Base title={title} description={descriptions[section!]}>
   <p class="muted">PERSONAL ARCHIVE</p>
   <h1>{title}</h1>
-  {section === 'about' ? <div class="prose">
-    {profile.name && <section><h2>Profile</h2><p>{profile.name}</p></section>}
-    {profile.introduction && <section><h2>Introduction</h2><p>{profile.introduction}</p></section>}
-    {profile.interests.length > 0 && <section><h2>Research Interests</h2><ul>{profile.interests.map(item => <li>{item}</li>)}</ul></section>}
-    {profile.education.length > 0 && <section><h2>Education</h2><ul>{profile.education.map(item => <li>{item}</li>)}</ul></section>}
-    {profile.skills.length > 0 && <section><h2>Skills</h2><ul>{profile.skills.map(item => <li>{item}</li>)}</ul></section>}
-    {(profile.resumePath || profile.contact || profile.github) && <section><h2>Links</h2>
-      {profile.github && <p><a href={profile.github} rel="noopener noreferrer" target="_blank">GitHub</a></p>}
-      {profile.contact && <p><a href={`mailto:${profile.contact}`}>Contact</a></p>}
-      {profile.resumePath && <p><a href={`${base}${profile.resumePath.replace(/^\//, '')}`} download>Download Resume</a></p>}
-    </section>}
-    {!profile.name && !profile.introduction && <p class="muted">Profile and contact details will appear here when they are ready.</p>}
-    <p><a href={`${base}experience/`}>View Experience</a></p>
+  {section === 'about' ? <div class="about-page">
+    <section class="about-intro" aria-labelledby="about-introduction">
+      <p class="about-label">INTRODUCTION</p>
+      <h2 id="about-introduction">{profile.name || 'About me'}</h2>
+      <p class:list={[!profile.introduction && 'muted']}>{profile.introduction || 'Introduction coming soon.'}</p>
+      <div class="about-explore"><a href={`${base}projects/`}>View Projects <span aria-hidden="true">→</span></a><a href={`${base}experience/`}>View Experience <span aria-hidden="true">→</span></a></div>
+    </section>
+    {(profile.interests.length > 0 || profile.education.length > 0 || profile.skills.length > 0 || profile.resumePath || profile.contact || profile.github) && <div class="about-details">
+      {profile.interests.length > 0 && <section><h2>Research Interests</h2><ul>{profile.interests.map(item => <li>{item}</li>)}</ul></section>}
+      {profile.education.length > 0 && <section><h2>Education</h2><ul>{profile.education.map(item => <li>{item}</li>)}</ul></section>}
+      {profile.skills.length > 0 && <section><h2>Skills</h2><ul>{profile.skills.map(item => <li>{item}</li>)}</ul></section>}
+      {(profile.resumePath || profile.contact || profile.github) && <section><h2>Links</h2><div class="about-links">
+        {profile.github && <a href={profile.github} rel="noopener noreferrer" target="_blank">GitHub</a>}
+        {profile.contact && <a href={`mailto:${profile.contact}`}>Contact</a>}
+        {profile.resumePath && <a href={`${base}${profile.resumePath.replace(/^\//, '')}`} download>Download Resume</a>}
+      </div></section>}
+    </div>}
   </div> : <>
     {section !== 'experience' && <><label class="search-label" for="list-search">Search</label>
     <input id="list-search" type="search" placeholder={`Search ${title}`} autocomplete="off" />
