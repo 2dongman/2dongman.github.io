@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test';
 
 const cases = [
-  { section: 'projects', filters: { category: ['Web', 'Security'], type: ['Personal', 'Team'], status: ['Done', 'Active'] } },
   { section: 'notes', filters: { category: ['Web', 'Security'], subcategory: ['Frontend', 'Crypto'] } },
   { section: 'writeups', filters: { platform: ['CTF A', 'CTF B'], category: ['Web', 'Crypto'] } },
 ] as const;
@@ -46,7 +45,7 @@ for (const { section, filters } of cases) {
     await search.fill('  ALPHA  ');
     await page.locator('[data-filter="tags"]').selectOption('shared');
     for (const [field, values] of Object.entries(filters)) await page.locator(`[data-filter="${field}"]`).selectOption(values[0]);
-    await expect(visible).toHaveText(section === 'projects' ? ['Entry 0', 'Entry 2'] : ['Entry 2', 'Entry 0']);
+    await expect(visible).toHaveText(['Entry 2', 'Entry 0']);
     await expect(page.getByRole('status')).toHaveText('2 results');
     await page.getByLabel('Year').selectOption('2025');
     await page.getByLabel('Visibility').selectOption('protected');
@@ -59,7 +58,7 @@ for (const { section, filters } of cases) {
     await page.getByLabel('Sort').selectOption('oldest');
     await expect(visible).toHaveText(['Entry 0', 'Entry 2']);
     await page.getByLabel('Sort').selectOption('newest');
-    await expect(visible).toHaveText(section === 'projects' ? ['Entry 0', 'Entry 2'] : ['Entry 2', 'Entry 0']);
+    await expect(visible).toHaveText(['Entry 2', 'Entry 0']);
     await page.getByLabel('Sort').selectOption('updated');
     await expect(visible).toHaveText(['Entry 0', 'Entry 2']);
     if (section === 'notes') {

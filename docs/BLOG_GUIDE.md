@@ -38,7 +38,7 @@ tags: [example]
 공개할 내용을 작성합니다.
 ```
 
-`slug`는 같은 종류의 다른 글과 겹치지 않게 정하고 파일 이름과 같게 유지하세요. 날짜는 실제 존재하는 `YYYY-MM-DD` 형식이어야 합니다. Notes의 `category`와 `subcategory`는 `src/data/taxonomy.ts`에 있는 조합을 사용합니다. 다른 종류의 필수 항목은 해당 `src/content` 폴더의 샘플과 `src/content.config.ts`를 참고하세요. 공개할 이미지는 글의 Markdown 파일과 함께 복사하고 상대 경로를 확인합니다. `public` 폴더에 넣은 파일도 공개됩니다.
+`slug`는 같은 종류의 다른 글과 겹치지 않게 정하고 파일 이름과 같게 유지하세요. 날짜는 실제 존재하는 `YYYY-MM-DD` 형식이어야 합니다. 선택 항목 `seoDescription: "글을 소개하는 짧은 설명"`을 추가하면 검색과 공유용 설명으로 사용됩니다. 작성하지 않으면 프로젝트·경험의 설명 또는 사이트 기본 설명이 사용됩니다. Notes의 `category`와 `subcategory`는 `src/data/taxonomy.ts`에 있는 조합을 사용합니다. 다른 종류의 필수 항목은 해당 `src/content` 폴더의 샘플과 `src/content.config.ts`를 참고하세요. 공개할 이미지는 글의 Markdown 파일과 함께 복사하고 상대 경로를 확인합니다. `public` 폴더에 넣은 파일도 공개됩니다.
 
 ## 3. 로컬에서 확인
 

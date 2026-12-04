@@ -34,7 +34,7 @@ const relatedProjects = (await getCollection('projects', ({data}) => !data.draft
 const requestedExperience: string[] = 'relatedExperience' in entry.data ? entry.data.relatedExperience : [];
 const relatedExperience = (await getCollection('experience', ({data}) => !data.draft)).filter(item => requestedExperience.includes(item.data.slug));
 ---
-<Base title={entry.data.title} description={entry.data.seoDescription || project?.description}>
+<Base title={entry.data.title} description={entry.data.seoDescription || project?.description || experience?.description}>
   <div class="post-layout"><article class="prose">
     <p class="muted">{entry.collection}</p>
     <h1>{entry.data.title}</h1>

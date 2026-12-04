@@ -10,6 +10,7 @@ export function getStaticPaths() {
 }
 const { section } = Astro.params;
 const titles: Record<string, string> = { about: 'About', projects: 'Projects', experience: 'Experience', notes: 'Notes', writeups: 'Write-ups', archive: 'Archive' };
+const descriptions: Record<string, string> = { about: 'Profile, interests, and contact information.', projects: 'Development, research, and engineering projects.', experience: 'Career, education, research, and activities.', notes: 'Technical notes and knowledge.', writeups: 'CTF and wargame write-ups.', archive: 'An archive of projects, experience, notes, and write-ups.' };
 const title = titles[section!];
 const collections = ['projects', 'experience', 'notes', 'writeups'] as const;
 const entries = (await Promise.all(collections.map(async name => (await getCollection(name, ({data}) => !data.draft)).map(entry => ({ ...entry, collection: name }))))).flat();
@@ -26,7 +27,7 @@ const values = (entry: typeof selected[number], field: string): string[] => {
   const value = (entry.data as Record<string, unknown>)[field];
   return Array.isArray(value) ? value.map(String) : typeof value === 'string' ? [value] : [];
 };
-const fields: Record<string, string[]> = { projects: ['category', 'type', 'status'], experience: ['type'], notes: ['category', 'subcategory'], writeups: ['platform', 'category'], archive: ['category'] };
+const fields: Record<string, string[]> = { notes: ['category', 'subcategory'], writeups: ['platform', 'category'], archive: ['category'] };
 const filterFields = fields[section!] ?? [];
 const protectedValues = (entry: typeof protectedSelected[number], field: string): string[] => {
   const value = (entry as Record<string, unknown>)[field];
@@ -35,7 +36,7 @@ const protectedValues = (entry: typeof protectedSelected[number], field: string)
 const options = (field: string) => [...new Set([...selected.flatMap(entry => values(entry, field)), ...protectedSelected.flatMap(entry => protectedValues(entry, field))])].sort();
 const entryYear = (entry: typeof selected[number]) => (section === 'projects' || section === 'experience') && 'startDate' in entry.data && entry.data.startDate ? entry.data.startDate.slice(0,4) : entry.data.publishedDate.toISOString().slice(0,4);
 ---
-<Base title={title}>
+<Base title={title} description={descriptions[section!]}>
   <p class="muted">PERSONAL ARCHIVE</p>
   <h1>{title}</h1>
   {section === 'about' ? <div class="prose">
@@ -52,23 +53,26 @@ const entryYear = (entry: typeof selected[number]) => (section === 'projects' ||
     {!profile.name && !profile.introduction && <p class="muted">Profile and contact details will appear here when they are ready.</p>}
     <p><a href={`${base}experience/`}>View Experience</a></p>
   </div> : <>
-    <label class="search-label" for="list-search">Search</label>
+    {section !== 'experience' && <><label class="search-label" for="list-search">Search</label>
     <input id="list-search" type="search" placeholder={`Search ${title}`} autocomplete="off" />
     <div class="filters">
       {filterFields.map(field => <label>{field.charAt(0).toUpperCase() + field.slice(1)}<select data-filter={field}><option value="">All</option>{options(field).map(value => <option value={value} data-parents={field === 'subcategory' ? JSON.stringify([...new Set([...selected.filter(entry => values(entry, field).includes(value)).flatMap(entry => values(entry, 'category')), ...protectedSelected.filter(entry => protectedValues(entry, field).includes(value)).flatMap(entry => protectedValues(entry, 'category'))])]) : undefined}>{value}</option>)}</select></label>)}
-      <label>Tag<select data-filter="tags"><option value="">All</option>{options('tags').map(value => <option value={value}>{value}</option>)}</select></label>
-      <label>Year<select data-filter="year"><option value="">All</option>{[...new Set([...selected.map(entryYear), ...protectedSelected.map(item => item.publishedDate.slice(0,4))])].sort().reverse().map(year => <option value={year}>{year}</option>)}</select></label>
-      {section !== 'archive' && section !== 'experience' && <label>Visibility<select data-filter="visibility"><option value="">All</option><option value="public">Public</option><option value="protected">Protected</option></select></label>}
+      {section !== 'projects' && <><label>Tag<select data-filter="tags"><option value="">All</option>{options('tags').map(value => <option value={value}>{value}</option>)}</select></label>
+      <label>Year<select data-filter="year"><option value="">All</option>{[...new Set([...selected.map(entryYear), ...protectedSelected.map(item => item.publishedDate.slice(0,4))])].sort().reverse().map(year => <option value={year}>{year}</option>)}</select></label></>}
+      {section !== 'archive' && section !== 'projects' && <label>Visibility<select data-filter="visibility"><option value="">All</option><option value="public">Public</option><option value="protected">Protected</option></select></label>}
       <label>Sort<select id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="updated">Recently updated</option></select></label>
     </div>
-    <p id="list-status" class="muted" role="status" aria-live="polite">{selected.length + protectedSelected.length === 0 ? 'No entries yet.' : `${selected.length + protectedSelected.length} ${selected.length + protectedSelected.length === 1 ? 'result' : 'results'}`}</p>
+    <p id="list-status" class="muted" role="status" aria-live="polite">{selected.length + protectedSelected.length === 0 ? 'No entries yet.' : `${selected.length + protectedSelected.length} ${selected.length + protectedSelected.length === 1 ? 'result' : 'results'}`}</p></>}
+    {section === 'experience' && selected.length === 0 && <p class="muted">No entries yet.</p>}
     <div class="entry-list" id="entry-list" data-list={section}>
       {selected.map((entry, index) => <a class="entry" href={`${base}${entry.collection}/${entry.data.slug}/`} data-search={`${entry.data.title} ${entry.data.tags.join(' ')}`.toLowerCase()} data-fields={JSON.stringify({...Object.fromEntries([...filterFields, 'tags'].map(field => [field, values(entry, field)])), visibility: ['public']})} data-year={entryYear(entry)} data-date={section === 'experience' && 'startDate' in entry.data ? entry.data.startDate : entry.data.publishedDate.toISOString()} data-updated={(entry.data.updatedDate ?? entry.data.publishedDate).toISOString()} data-featured={'featured' in entry.data && entry.data.featured ? '1' : '0'} data-order={index}>
+        {section === 'projects' && 'status' in entry.data && <span class="project-status-dot" data-project-status={entry.data.status} aria-hidden="true"></span>}
         <div><strong>{entry.data.title}</strong>{'description' in entry.data && entry.collection === 'projects' && <p>{entry.data.description}</p>}<p class="muted">{[...values(entry, 'platform'), ...values(entry, 'category'), ...values(entry, 'type'), ...values(entry, 'status'), ...values(entry, 'techStack'), ...entry.data.tags].join(' · ')}</p></div>
         {entry.collection === 'experience' && 'startDate' in entry.data ? <time datetime={entry.data.startDate}>{entry.data.startDate}{entry.data.endDate ? ` — ${entry.data.endDate}` : 'ongoing' in entry.data && entry.data.ongoing ? ' — Present' : ''}</time> : <time datetime={entry.data.publishedDate.toISOString()}>{entry.data.publishedDate.toISOString().slice(0, 10)}</time>}
       </a>)}
       {protectedSelected.map((entry, index) => <a class="entry" href={`${base}protected/${entry.slug}/`} data-search={`${entry.title} ${entry.tags.join(' ')}`.toLowerCase()} data-fields={JSON.stringify({...Object.fromEntries([...filterFields, 'tags'].map(field => [field, protectedValues(entry, field)])), visibility: ['protected']})} data-year={entry.publishedDate.slice(0,4)} data-date={entry.publishedDate} data-updated={entry.publishedDate} data-featured="0" data-order={selected.length + index}>
-        <div><strong>🔒 {entry.title}</strong><p class="muted">{[entry.platform, entry.category, ...entry.tags].filter(Boolean).join(' · ')}</p></div><time datetime={entry.publishedDate}>{entry.publishedDate}</time>
+        {section === 'projects' && entry.status && <span class="project-status-dot" data-project-status={entry.status} aria-hidden="true"></span>}
+        <div><strong>🔒 {entry.title}</strong><p class="muted">{[entry.platform, entry.category, entry.status, ...entry.tags].filter(Boolean).join(' · ')}</p></div><time datetime={entry.publishedDate}>{entry.publishedDate}</time>
       </a>)}
 
     </div>

@@ -12,3 +12,8 @@ html[data-theme=dark] .astro-code .highlighted-line{background-color:rgba(130,17
 
 html[data-theme=dark] .entry time,html[data-theme=dark] .project-meta dt,html[data-theme=dark] .post-navigation span,html[data-theme=dark] .prose figcaption{color:#a1a1aa}
 [data-list=projects] .entry[hidden]{display:none}
+[data-list=projects] .entry{position:relative;padding-right:3.5rem}
+.project-status-dot{position:absolute;top:1.7rem;right:1.5rem;width:.8rem;height:.8rem;border:1px solid #737373;border-radius:50%}
+.project-status-dot[data-project-status="Completed"]{background:#a3e635;border-color:#65a30d}
+.project-status-dot[data-project-status="In Progress"]{background:#facc15;border-color:#a16207}
+.project-status-dot[data-project-status="Planned"]{background:#a1a1aa;border-color:#71717a}

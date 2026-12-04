@@ -6,7 +6,7 @@ import { basePath as base } from '../lib/paths';
 interface Props { title: string; description?: string }
 const { title, description = 'A personal archive of projects, experiences, and technical notes.' } = Astro.props;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
-const links = ['About', 'Projects', 'Experience', 'Notes', 'Write-ups', 'Archive', 'Search'];
+const links = ['About', 'Projects', 'Experience', 'Notes', 'Write-ups', 'Archive'];
 ---
 <!doctype html>
 <html lang="ko">
