@@ -5,7 +5,19 @@ test('Notes shows matching subcategories and filters entries', async ({ page }) 
   const category = page.getByLabel('Category', { exact: true });
   const subcategory = page.getByLabel('Subcategory');
   await expect(subcategory).toBeHidden();
+  const actualCategories = await page.locator('#entry-list .entry').evaluateAll(items => [...new Set(items.flatMap(item => JSON.parse((item as HTMLElement).dataset.fields || '{}').category || []))].sort());
+  const shownCategories = await category.locator('option').evaluateAll(options => options.map(option => (option as HTMLOptionElement).value).filter(Boolean).sort());
+  expect(shownCategories).toEqual(actualCategories);
   await page.evaluate(() => {
+    const category = document.querySelector<HTMLSelectElement>('[data-filter="category"]')!;
+    category.add(new Option('RedRaccoon', 'RedRaccoon'));
+    category.add(new Option('Knights Frontier', 'Knights Frontier'));
+    const subcategory = document.querySelector<HTMLSelectElement>('[data-filter="subcategory"]')!;
+    for (const [parent, name] of [['RedRaccoon', 'Linux Lab'], ['Knights Frontier', 'Fuzzing-101']]) {
+      const option = new Option(name, name);
+      option.dataset.parent = parent;
+      subcategory.add(option);
+    }
     const list = document.querySelector('#entry-list')!;
     const template = list.querySelector<HTMLAnchorElement>('.entry')!;
     list.replaceChildren();
