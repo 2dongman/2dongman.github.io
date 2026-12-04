@@ -13,6 +13,7 @@ test('Notes shows matching subcategories and filters entries', async ({ page }) 
     category.add(new Option('RedRaccoon', 'RedRaccoon'));
     category.add(new Option('Knights Frontier', 'Knights Frontier'));
     const subcategory = document.querySelector<HTMLSelectElement>('[data-filter="subcategory"]')!;
+    subcategory.replaceChildren(new Option('All', ''));
     for (const [parent, name] of [['RedRaccoon', 'Linux Lab'], ['Knights Frontier', 'Fuzzing-101']]) {
       const option = new Option(name, name);
       option.dataset.parent = parent;

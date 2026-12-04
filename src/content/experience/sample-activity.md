@@ -8,7 +8,7 @@ role: "Sample role"
 achievements: ["Example achievement"]
 url: "https://example.com/"
 relatedProjects: ["sample-project"]
-relatedNotes: ["sample-note"]
+relatedNotes: []
 description: "Example activity for testing the timeline."
 tags: [sample]
 visibility: public

@@ -8,7 +8,7 @@
     "build": "node scripts/check-protected-allowlist.mjs && astro check && astro build && node scripts/check-dist.mjs && node scripts/check-internal-links.mjs",
     "preview": "astro preview",
     "test": "vitest run",
-    "test:browser": "playwright test",
+    "test:browser": "node scripts/test-browser-fixtures.mjs",
     "check:external": "node scripts/check-external-links.mjs",
     "encrypt": "node scripts/encrypt.mjs",
     "migrate": "node scripts/migrate-tistory.mjs",
