@@ -28,7 +28,6 @@ const links = ['About', 'Projects', 'Experience', 'Notes', 'Write-ups'];
     <header class="header wrap">
       <a class="brand" href={base}>2dongman.</a>
       <nav aria-label="Main navigation">{links.map((link) => <a href={`${base}${link.toLowerCase().replace('-', '')}/`}>{link}</a>)}</nav>
-      {profile.github && <a href={profile.github} target="_blank" rel="noopener noreferrer">GitHub</a>}
       {profile.resumePath && <a href={`${base}${profile.resumePath.replace(/^\//, '')}`} download>Resume</a>}
       {profile.contact && <a href={`mailto:${profile.contact}`}>Contact</a>}
       <button id="theme-toggle" type="button" aria-label="Toggle color theme">◐</button>
