@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { protectedEntries } from '../../lib/protected';
 import { profile } from '../../data/profile';
+import { noteCategories } from '../../data/taxonomy';
 import { basePath as base } from '../../lib/paths';
 
 export function getStaticPaths() {
@@ -23,13 +24,13 @@ const values = (entry: typeof selected[number], field: string): string[] => {
   const value = (entry.data as Record<string, unknown>)[field];
   return Array.isArray(value) ? value.map(String) : typeof value === 'string' ? [value] : [];
 };
-const fields: Record<string, string[]> = { notes: ['category'], writeups: ['platform'] };
+const fields: Record<string, string[]> = { notes: ['category', 'subcategory'], writeups: ['platform'] };
 const filterFields = fields[section!] ?? [];
 const protectedValues = (entry: typeof protectedSelected[number], field: string): string[] => {
   const value = (entry as Record<string, unknown>)[field];
   return Array.isArray(value) ? value.map(String) : typeof value === 'string' ? [value] : [];
 };
-const options = (field: string) => [...new Set([...selected.flatMap(entry => values(entry, field)), ...protectedSelected.flatMap(entry => protectedValues(entry, field))])].sort();
+const options = (field: string) => [...new Set([...(section === 'notes' && field === 'category' ? Object.keys(noteCategories) : []), ...selected.flatMap(entry => values(entry, field)), ...protectedSelected.flatMap(entry => protectedValues(entry, field))])].sort();
 const entryYear = (entry: typeof selected[number]) => (section === 'projects' || section === 'experience') && 'startDate' in entry.data && entry.data.startDate ? entry.data.startDate.slice(0,4) : entry.data.publishedDate.toISOString().slice(0,4);
 ---
 <Base title={title} description={descriptions[section!]}>
@@ -56,7 +57,8 @@ const entryYear = (entry: typeof selected[number]) => (section === 'projects' ||
     {section !== 'experience' && <><label class="search-label" for="list-search">Search</label>
     <input id="list-search" type="search" placeholder={`Search ${title}`} autocomplete="off" />
     <div class="filters">
-      {filterFields.map(field => <label>{field.charAt(0).toUpperCase() + field.slice(1)}<select data-filter={field}><option value="">All</option>{options(field).map(value => <option value={value}>{value}</option>)}</select></label>)}
+      {filterFields.filter(field => field !== 'subcategory').map(field => <label>{field.charAt(0).toUpperCase() + field.slice(1)}<select data-filter={field} aria-label={field.charAt(0).toUpperCase() + field.slice(1)}><option value="">All</option>{options(field).map(value => <option value={value}>{value}</option>)}</select></label>)}
+      {section === 'notes' && <label id="subcategory-control" hidden>Subcategory<select data-filter="subcategory" aria-label="Subcategory"><option value="">All</option>{Object.entries(noteCategories).flatMap(([parent, children]) => children.map(value => <option value={value} data-parent={parent}>{value}</option>))}</select></label>}
       <label>Sort<select id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="updated">Recently updated</option></select></label>
     </div>
     <p id="list-status" class="muted" role="status" aria-live="polite">{selected.length + protectedSelected.length === 0 ? 'No entries yet.' : `${selected.length + protectedSelected.length} ${selected.length + protectedSelected.length === 1 ? 'result' : 'results'}`}</p></>}
@@ -79,6 +81,15 @@ const entryYear = (entry: typeof selected[number]) => (section === 'projects' ||
     const list = document.querySelector<HTMLElement>('#entry-list');
     const status = document.querySelector<HTMLElement>('#list-status');
     const isProjects = location.pathname.replace(/\/$/, '').endsWith('/projects');
+    const category = filters.find(filter => filter.dataset.filter === 'category');
+    const subcategory = filters.find(filter => filter.dataset.filter === 'subcategory');
+    const subcategoryControl = document.querySelector<HTMLElement>('#subcategory-control');
+    const updateSubcategories = () => {
+      if (!category || !subcategory || !subcategoryControl) return;
+      subcategoryControl.hidden = !category.value;
+      for (const option of subcategory.options) if (option.value) option.hidden = option.dataset.parent !== category.value;
+      if (!category.value || subcategory.selectedOptions[0]?.hidden) subcategory.value = '';
+    };
     const update = () => {
       const query = search?.value.trim().toLowerCase() ?? '';
       const items = [...document.querySelectorAll<HTMLElement>('.entry[data-search]')];
@@ -96,8 +107,9 @@ const entryYear = (entry: typeof selected[number]) => (section === 'projects' ||
       items.forEach(item => list?.append(item));
     };
     search?.addEventListener('input', update);
-    filters.forEach(filter => filter.addEventListener('change', update));
+    filters.forEach(filter => filter.addEventListener('change', () => { if (filter === category) updateSubcategories(); update(); }));
     sort?.addEventListener('change', update);
+    updateSubcategories();
     update();
   </script>
 </Base>

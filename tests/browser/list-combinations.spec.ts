@@ -6,8 +6,8 @@ for (const { section, field, label } of [
 ]) {
   test(`${section}: search, filter and sorting work together`, async ({ page }) => {
     await page.goto(`${section}/`);
-    await expect(page.locator('[data-filter]')).toHaveCount(1);
-    await expect(page.getByLabel(label)).toBeVisible();
+    await expect(page.locator('[data-filter]')).toHaveCount(section === 'notes' ? 2 : 1);
+    await expect(page.getByLabel(label, { exact: true })).toBeVisible();
     await page.evaluate(({ field }) => {
       const list = document.querySelector('#entry-list')!;
       const template = list.querySelector<HTMLAnchorElement>('.entry[data-search]')!;
@@ -26,7 +26,7 @@ for (const { section, field, label } of [
       }
     }, { field });
     await page.getByRole('searchbox', { name: 'Search' }).fill('  ALPHA  ');
-    await page.getByLabel(label).selectOption('First');
+    await page.getByLabel(label, { exact: true }).selectOption('First');
     const visible = page.locator('#entry-list .entry:visible strong');
     await expect(visible).toHaveText(['Entry 2', 'Entry 0']);
     await expect(page.getByRole('status')).toHaveText('2 results');
@@ -34,7 +34,7 @@ for (const { section, field, label } of [
     await expect(visible).toHaveText(['Entry 0', 'Entry 2']);
     await page.getByLabel('Sort').selectOption('updated');
     await expect(visible).toHaveText(['Entry 0', 'Entry 2']);
-    await page.getByLabel(label).selectOption('Second');
+    await page.getByLabel(label, { exact: true }).selectOption('Second');
     await expect(page.getByRole('status')).toHaveText('No matching entries.');
   });
 }
