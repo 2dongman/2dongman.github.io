@@ -53,6 +53,6 @@ npm.cmd run dev
 
 `git status --short`와 `git diff`로 공개될 변경 사항을 살펴봅니다. 새 파일은 `git diff`에 본문이 표시되지 않으므로 편집기에서 따로 확인합니다. 검토가 끝난 파일만 추가해 커밋하고 `main`에 푸시합니다. 푸시하면 공개 저장소에 파일이 공개됩니다.
 
-GitHub의 저장소 [Actions](https://github.com/2dongman/2dongman.github.io/actions)에서 `Verify` 성공을 확인한 다음, `Deploy GitHub Pages`의 **Run workflow**에서 `main`을 선택해 실행합니다. 배포 성공 후 [블로그](https://2dongman.github.io/)에서 글과 이미지·링크를 확인합니다. 기존 글을 수정할 때도 공개 검토와 빌드, 커밋·푸시, 수동 배포 순서는 같습니다.
+main에 푸시하면 `Deploy GitHub Pages`가 자동으로 실행되어 자체 검사에 성공한 변경 사항을 배포합니다. 별도의 `Verify` 검사도 실행됩니다. [Actions](https://github.com/2dongman/2dongman.github.io/actions)에서 배포 성공 여부를 확인한 후 [블로그](https://2dongman.github.io/)에서 글과 이미지·링크를 확인합니다. 필요하면 `Deploy GitHub Pages`의 **Run workflow**에서 `main`을 선택해 수동으로 다시 배포할 수 있습니다.
 
 티스토리 원본을 가져오는 작업은 별도 절차인 `docs/TISTORY_GUIDE.md`를 따릅니다. 백업 여부와 실제 자료는 아직 확인되지 않았습니다.
