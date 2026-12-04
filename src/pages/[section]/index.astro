@@ -15,10 +15,6 @@ const title = titles[section!];
 const collections = ['projects', 'experience', 'notes', 'writeups'] as const;
 const entries = (await Promise.all(collections.map(async name => (await getCollection(name, ({data}) => !data.draft)).map(entry => ({ ...entry, collection: name }))))).flat();
 const selected = entries.filter(entry => entry.collection === section).sort((a, b) => {
-  if (section === 'projects' && 'featured' in a.data && 'featured' in b.data) {
-    const order = Number(b.data.featured) - Number(a.data.featured) || (a.data.featuredOrder ?? Infinity) - (b.data.featuredOrder ?? Infinity);
-    if (order) return order;
-  }
   if (section === 'experience' && 'startDate' in a.data && 'startDate' in b.data) return (b.data.startDate ?? '').localeCompare(a.data.startDate ?? '');
   return b.data.publishedDate.valueOf() - a.data.publishedDate.valueOf();
 });
@@ -100,7 +96,11 @@ const entryYear = (entry: typeof selected[number]) => (section === 'projects' ||
         const fields = JSON.parse(item.dataset.fields || '{}');
         item.hidden = !item.dataset.search?.includes(query) || filters.some(filter => filter.value && (filter.dataset.filter === 'year' ? item.dataset.year !== filter.value : !fields[filter.dataset.filter!]?.includes(filter.value)));
       }
-      items.sort((a,b) => (sort?.value === 'oldest' ? (a.dataset.date ?? '').localeCompare(b.dataset.date ?? '') : sort?.value === 'updated' ? (b.dataset.updated ?? '').localeCompare(a.dataset.updated ?? '') : isProjects && a.dataset.featured !== b.dataset.featured ? Number(b.dataset.featured) - Number(a.dataset.featured) : isProjects && a.dataset.featured === '1' ? Number(a.dataset.order) - Number(b.dataset.order) : (b.dataset.date ?? '').localeCompare(a.dataset.date ?? '')) || Number(a.dataset.order) - Number(b.dataset.order));
+      const sortDate = (item: HTMLElement, key: 'date' | 'updated') => {
+        const value = item.dataset[key] ?? '';
+        return isProjects ? value.slice(0, 10) : value;
+      };
+      items.sort((a,b) => (sort?.value === 'oldest' ? sortDate(a, 'date').localeCompare(sortDate(b, 'date')) : sort?.value === 'updated' ? sortDate(b, 'updated').localeCompare(sortDate(a, 'updated')) : sortDate(b, 'date').localeCompare(sortDate(a, 'date'))) || Number(a.dataset.order) - Number(b.dataset.order));
       const visibleCount = items.filter(item => !item.hidden).length;
       if (status) status.textContent = !items.length ? 'No entries yet.' : !visibleCount ? 'No matching entries.' : `${visibleCount} ${visibleCount === 1 ? 'result' : 'results'}`;
       items.forEach(item => list?.append(item));
