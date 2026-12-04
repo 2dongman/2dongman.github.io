@@ -24,7 +24,7 @@ PowerShell에서 `npm.ps1`이 차단되는 경우 아래 명령에 `npm.cmd`를 
 
 새 초안의 `visibility: private`, `draft: true`는 비공개 폴더에서 사용합니다. 공개할 내용과 첨부파일을 별도 검토한 다음에만 공개용 메타데이터를 채워 공개 컬렉션에 추가합니다. 민감한 초안은 공개 폴더에 넣지 않습니다.
 
-티스토리 이전 준비 및 가상 목록 예시는 `docs/TISTORY_GUIDE.md`를 참고합니다.
+글 작성부터 공개·배포까지의 순서는 `docs/BLOG_GUIDE.md`를 참고합니다. 티스토리 이전 준비 및 가상 목록 예시는 `docs/TISTORY_GUIDE.md`를 참고합니다.
 
 ## 콘텐츠 및 프로필
 
