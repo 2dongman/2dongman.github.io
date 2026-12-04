@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, copyFileSync, unlinkSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, copyFileSync, unlinkSync, existsSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
 const metadata = 'src/data/protected.json';
@@ -18,6 +18,7 @@ const run = (command, args) => {
   return proc.status ?? 1;
 };
 try {
+  mkdirSync('public/protected', { recursive: true });
   for (const [source, target] of files) copyFileSync(source, target);
   writeFileSync(metadata, readFileSync('tests/fixtures/protected-entries.json'));
   result = run('npm', ['run', 'build']);
