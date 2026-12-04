@@ -108,8 +108,9 @@ const entryYear = (entry: typeof selected[number]) => (section === 'projects' ||
       let previousMonth = '';
       items.forEach(item => {
         if (isArchive && !item.hidden) {
-          const month = (item.dataset.date ?? '').slice(0,7);
-          if (month !== previousMonth) { const heading = document.createElement('h2'); heading.className = 'archive-heading'; heading.textContent = month.replace('-', ' / '); list?.append(heading); previousMonth = month; }
+          const isUpdated = sort?.value === 'updated';
+          const month = (isUpdated ? item.dataset.updated : item.dataset.date)?.slice(0,7) ?? '';
+          if (month !== previousMonth) { const heading = document.createElement('h2'); heading.className = 'archive-heading'; heading.textContent = `${isUpdated ? 'Updated ' : ''}${month.replace('-', ' / ')}`; list?.append(heading); previousMonth = month; }
         }
         list?.append(item);
       });
