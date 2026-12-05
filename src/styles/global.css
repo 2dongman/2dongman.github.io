@@ -37,3 +37,10 @@ html[data-theme=dark] .prose .code-panel pre.astro-code { margin: 0; border: 0; 
 
 .prose :not(pre) > code { padding: .12em .35em; border-radius: 4px; background: #f1efed; color: #b43840; font-family: ui-monospace, Consolas, monospace; font-size: 1em; overflow-wrap: anywhere; }
 html[data-theme=dark] .prose :not(pre) > code { background: #303035; color: #f28b8e; }
+
+.prose table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 1.5rem 0; }
+.prose th, .prose td { padding: .65rem .85rem; text-align: left; vertical-align: top; border-bottom: 1px solid #e2e5e9; }
+.prose th { background: #f5f6f8; font-weight: 700; }
+.prose td:first-child > code { white-space: nowrap; overflow-wrap: normal; }
+html[data-theme=dark] .prose th, html[data-theme=dark] .prose td { border-color: #41454c; }
+html[data-theme=dark] .prose th { background: #272a2f; }
