@@ -23,3 +23,5 @@ html[data-theme=dark] .entry time,html[data-theme=dark] .project-meta dt,html[da
 #subcategory-control[hidden] { display: none; }
 
 .post-layout .prose > h1 { font-size: clamp(2rem, 3.5vw, 3rem); line-height: 1.2; letter-spacing: -.025em; overflow-wrap: anywhere; }
+
+html:not([data-theme=dark]) .prose pre.astro-code { background: #f3f5f7 !important; border: 1px solid #dce1e7; border-radius: 8px; padding: 1.25rem; }
