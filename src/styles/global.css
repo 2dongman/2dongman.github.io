@@ -34,3 +34,6 @@ html[data-theme=dark] .prose .code-panel { border-color: #41454c; background: #2
 html[data-theme=dark] .prose .code-toolbar { border-color: #41454c; color: #b0b7c1; }
 html[data-theme=dark] .prose .code-toolbar .copy-code { background: #30343a; border-color: #555d68; color: #f4f4f5; }
 html[data-theme=dark] .prose .code-panel pre.astro-code { margin: 0; border: 0; border-radius: 0; padding: 1.1rem 1.2rem; }
+
+.prose :not(pre) > code { padding: .12em .35em; border-radius: 4px; background: #f1efed; color: #b43840; font-family: ui-monospace, Consolas, monospace; font-size: 1em; overflow-wrap: anywhere; }
+html[data-theme=dark] .prose :not(pre) > code { background: #303035; color: #f28b8e; }
