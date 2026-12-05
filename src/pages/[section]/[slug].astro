@@ -92,7 +92,10 @@ const relatedExperience = (await getCollection('experience', ({data}) => !data.d
       if (code.classList.contains('language-mermaid') || code.dataset.language === 'mermaid' || pre.dataset.language === 'mermaid') return;
       const button = document.createElement('button'); button.type = 'button'; button.className = 'copy-code'; button.textContent = 'Copy code';
       button.addEventListener('click', async () => { try { await navigator.clipboard.writeText(code.textContent || ''); button.textContent = 'Copied'; } catch { button.textContent = 'Copy failed'; } });
-      pre.insertAdjacentElement('beforebegin', button);
+      const wrapper = document.createElement('div'); wrapper.className = 'code-panel';
+      const toolbar = document.createElement('div'); toolbar.className = 'code-toolbar';
+      const label = document.createElement('span'); label.textContent = 'CODE';
+      pre.before(wrapper); wrapper.append(toolbar, pre); toolbar.append(label, button);
     });
     const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
     const tocDetails = document.querySelector<HTMLDetailsElement>('.toc-details');
