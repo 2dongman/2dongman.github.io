@@ -1,5 +1,5 @@
 ---
-title: "[보안] Unicode 정규화 취약점"
+title: "[보안] Unicode 정규화 취약점 / toLowerCase( ), toUpperCase( )"
 slug: "unicode-normalization-case-conversion"
 category: "보안"
 subcategory: "웹 보안"
