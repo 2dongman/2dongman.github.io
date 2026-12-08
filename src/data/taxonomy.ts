@@ -1,7 +1,7 @@
 export const noteCategories: Record<string, readonly string[]> = {
   '보안': ['웹 보안', '시스템 보안', '취약점 분석', '리버싱', '네트워크 보안', '암호학', '기타'],
   'RedRaccoon': ['Linux Lab'],
-  'Knights Frontier': ['CyKor 트랙', 'Fuzzing-101'],
+  'Knights Frontier': ['CyKor 트랙', 'Fuzzing-101', '기타'],
   'pwn.college': ['Computing 101', 'Playing with Program'],
   '기타': ['기타'],
   Security: ['System Security', 'Web Security', 'Reverse Engineering', 'Network Security', 'Cryptography', 'Vulnerability Research', 'AI Security'],
