@@ -10,6 +10,8 @@ publishedDate: 2025-12-30
 updatedDate: 2026-02-06
 ---
 
+## 미션 개요
+
 미션 설명: 레드라쿤 TI 챌린지를 기반으로 공격자 인프라 분석 및 IOC 정리를 수행하는 실전형 미션입니다.
 
 미션 목표: 피싱 기반 공격 인프라 분석, IOC 도출, 간단한 TI 분석 산출물 작성
@@ -40,7 +42,7 @@ updatedDate: 2026-02-06
 
 [https://ctf.redraccoon.kr/challenges](https://ctf.redraccoon.kr/challenges)
 
-**메일 분석**
+## 피싱 메일 분석
 
 ![피싱메일 원본 사진](/images/notes/redraccoon-ti-challenge/image-1.png "피싱메일 원본 사진")
 
@@ -50,7 +52,7 @@ updatedDate: 2026-02-06
 
 그리고 다음과 같은 방법으로 사용자의 Credential을 모으는 공격을 **Credential Harvesting** 이라고 부른다.
 
-**피싱 사이트**
+## 피싱 사이트 분석
 
 ![피싱 사이트](/images/notes/redraccoon-ti-challenge/image-2.png "피싱 사이트")
 
@@ -85,13 +87,15 @@ VPN접속을 누를 경우 **'연결 중...'** 이 뜨고, [https://www.raccoonc
 
 피싱 사이트의 html 코드를 보면 **140.238.194.224**로 이동하고, 3초 뒤에 **raccooncoin.site**로 이동된다.
 
+## 인프라 조사
+
 ![nmap 포트 스캔 결과](/images/notes/redraccoon-ti-challenge/image-3.png "nmap 포트 스캔 결과")
 
 8081포트가 열려있어서 http://140.238.194.224:8081 에 접속해보았다.
 
 ![8081 포트 접속 사진](/images/notes/redraccoon-ti-challenge/image-4.png "8081 포트 접속 사진")
 
-접속해서 raccooncoin_info.zip 파일을 다운로드 가능하다.
+접속해서 `raccooncoin_info.zip` 파일을 다운로드 가능하다.
 
 ![DB 파일](/images/notes/redraccoon-ti-challenge/image-5.png "DB 파일")
 
@@ -99,13 +103,13 @@ zip 파일 안에 존재하는 DB 파일이다.
 
 ![사칭 Linkedin 계정](/images/notes/redraccoon-ti-challenge/image-6.png "사칭 Linkedin 계정")
 
-사칭 Linkedin 계정이다. plan.txt 파일(어떻게 피싱을 진행할지 적어놓은 파일이다.)을 통해 알아냈다.
+사칭 Linkedin 계정이다. `plan.txt` 파일(어떻게 피싱을 진행할지 적어놓은 파일이다.)을 통해 알아냈다.
 
 **tech lead**를 **teach lead**로 바꿔서 등록했다.
 
 Github repository는 raccooncoin 이라고 검색하면 나온다
 
-git clone 후에 git log를 통해 커밋 로그를 확인해보았다.
+`git clone` 후에 `git log`를 통해 커밋 로그를 확인해보았다.
 
 ![commit log](/images/notes/redraccoon-ti-challenge/image-7.png "commit log")
 
@@ -117,7 +121,9 @@ github는 UTC를 사용하기 때문에, commit log를 통해 UTC보다 5시간 
 
 ![commit log (2)](/images/notes/redraccoon-ti-challenge/image-9.png "commit log (2)")
 
-git log -p 로 커밋 로그를 확인하였다. openssh private key를 확인할 수 있었다.
+## 접속 및 추가 분석
+
+`git log -p`로 커밋 로그를 확인하였다. openssh private key를 확인할 수 있었다.
 
 이것을 활용해서 ssh에 접속하였다.
 
@@ -140,7 +146,7 @@ flag 파일은 .flag.txt이기 때문에 단순히 ls가 아니라 ls -al로 세
 
 ![netstat](/images/notes/redraccoon-ti-challenge/image-11.png "netstat")
 
-netstat 명령어를 활용하여 활성화 되어있는 네트워크들을 확인하였다.
+`netstat` 명령어를 활용하여 활성화 되어있는 네트워크들을 확인하였다.
 
 이전의 사진을 통해 158.180.6.169가 C2 서버의 IP인 것을 찾았다.
 
@@ -156,7 +162,9 @@ netstat 명령어를 활용하여 활성화 되어있는 네트워크들을 확�
 
 ![stolen_payment_records.csv](/images/notes/redraccoon-ti-challenge/image-14.png "stolen_payment_records.csv")
 
-그리고 ransom_loader_v2.exe 라는 랜섬웨어 바이너리 파일을 확인 할 수있다.
+## 결과와 해시 확인
+
+그리고 `ransom_loader_v2.exe`라는 랜섬웨어 바이너리 파일을 확인 할 수있다.
 
 해시값을 확인하기 위해 두가지 방법을 사용해보았다.
 

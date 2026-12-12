@@ -152,7 +152,7 @@ phase 마다 phase_defused 가 붙는 것을 보니, 각 phase를 해결하면 �
 
 ---
 
-## phase 1
+## phase_1
 
 ```text
    0x0000000000400e32 <+146>:   call   0x40149e <read_line>
@@ -326,7 +326,7 @@ End of assembler dump.
 # 다섯번째 : rsp = rsp+0x28
 # 여섯번째 : rsp+0x8 = rsp+0x2c
 #
-# rax = 0, read syscall이 아니라 sscanf에서는 실수의 개수를 의미한다고 함
+# 호출 전 eax = 0: 가변 인자 호출에서 벡터 레지스터로 전달하는 인자 수
 #
 ```
 
@@ -342,7 +342,7 @@ esi에 들어가는 값의 주소를 확인해보면 **" %d %d %d %d %d %d "** �
 
 sscanf에서는 이 값을 활용하여 몇개의 숫자를 읽어야 하는지 알 수 있다고 한다
 
-sscanf 에서의 반환값 rax는 총 읽은 숫자의 개수를 반환해준다
+sscanf의 반환값은 성공적으로 변환하여 대입한 항목의 개수이다. 호출 전 eax에 넣은 0은 반환값이 아니라 가변 인자 호출 규약에서 벡터 레지스터 인자 수를 나타낸다.
 
 아무튼 패치는 phase_1과 같은 방식으로 2가지가 존재하지만 nop을 채우는 방식으로 진행했다
 
@@ -357,7 +357,7 @@ set {char[5]} 0x401494 = {0x90, 0x90, 0x90, 0x90, 0x90}
 
 ---
 
-**phase_3**
+## phase_3
 
 ```text
 (gdb) disassemble phase_3
@@ -437,7 +437,7 @@ set {char[5]} 0x400fc4 = {0x90, 0x90, 0x90, 0x90, 0x90}
 
 ---
 
-**phase_4**
+## phase_4
 
 ```text
 (gdb) disassemble phase_4
@@ -635,7 +635,7 @@ set {char[5]} 0x4010c6 = {0x90, 0x90, 0x90, 0x90, 0x90}
 
 ---
 
-**phase_6**
+## phase_6
 
 ```text
 (gdb) disassemble phase_6
